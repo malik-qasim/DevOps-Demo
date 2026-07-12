@@ -5,7 +5,7 @@ if (current_user()) {
     redirect('/dashboard.php');
 }
 
-$title = 'DevOps Helpdesk';
+$title = 'Campus Helpdesk';
 require __DIR__ . '/../src/views/header.php';
 ?>
 <section class="hero">
