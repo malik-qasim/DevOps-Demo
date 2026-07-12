@@ -71,6 +71,12 @@ pipeline {
             }
         }
 
+
+        stage('Start Monitoring Stack') {
+            steps {
+                sh 'docker compose -f docker-compose.monitoring.yml up -d'
+            }
+        }
         stage('Smoke Test Live Deployment') {
             steps {
                 sh 'for i in $(seq 1 30); do curl -fsS $APP_URL && exit 0; sleep 4; done; exit 1'

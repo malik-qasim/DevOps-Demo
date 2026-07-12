@@ -131,6 +131,76 @@ sudo systemctl restart jenkins
 
 For email notifications, configure Jenkins global SMTP settings and set `DEFAULT_RECIPIENTS` in the job or Jenkins environment.
 
+
+## Final EC2/Jenkins Configuration Checklist
+
+Before the live demo, confirm these items:
+
+- GitHub webhook points to `http://YOUR_EC2_PUBLIC_IP:8080/github-webhook/` or the webhook URL required by your Jenkins trigger plugin.
+- Jenkins job uses `Pipeline script from SCM`, repository URL, correct branch, and script path `Jenkinsfile`.
+- Jenkins credentials IDs match the Jenkinsfile exactly: `dockerhub-creds` and `dockerhub-image-name`.
+- Jenkins user can run Docker commands.
+- EC2 security group allows inbound ports `8080` for Jenkins, `8081` for the app, `9090` for Prometheus, and optionally `9093` for Alertmanager during the demo.
+- Docker Hub repository exists and the Jenkins Docker Hub credential has permission to push to it.
+- Jenkins Email Extension SMTP is configured for build success/failure emails.
+- Alertmanager SMTP is configured separately if you want Prometheus alert emails. Jenkins email settings do not automatically configure Alertmanager.
+- Do not commit real SMTP passwords to public GitHub. Keep real Alertmanager email settings only on EC2, or use a private secret-management approach.
+
+After a successful deployment, Jenkins starts monitoring with:
+
+```bash
+docker compose -f docker-compose.monitoring.yml up -d
+```
+
+That monitoring stack joins the `devops-helpdesk-net` Docker network created by the deployment script and probes:
+
+```text
+http://devops-helpdesk-app/health.php
+http://devops-helpdesk-app/dashboard.php?slow=1
+```
+
+
+## Private Alertmanager Gmail File On EC2
+
+Do not commit real Gmail credentials to GitHub. The monitoring Compose file expects this private file on the EC2/Jenkins workspace:
+
+```text
+monitoring/alertmanager/alertmanager.local.yml
+```
+
+Create it on EC2 inside the Jenkins job workspace after Jenkins has checked out the repo once. The path is usually:
+
+```bash
+cd /var/lib/jenkins/workspace/YOUR_JOB_NAME
+cp monitoring/alertmanager/alertmanager.example.yml monitoring/alertmanager/alertmanager.local.yml
+nano monitoring/alertmanager/alertmanager.local.yml
+```
+
+Put real values only in `alertmanager.local.yml`:
+
+```yaml
+global:
+  smtp_smarthost: 'smtp.gmail.com:587'
+  smtp_from: 'your-email@gmail.com'
+  smtp_auth_username: 'your-email@gmail.com'
+  smtp_auth_password: 'your-gmail-app-password'
+  smtp_require_tls: true
+
+route:
+  receiver: training-email
+  group_wait: 10s
+  group_interval: 30s
+  repeat_interval: 30m
+
+receivers:
+  - name: training-email
+    email_configs:
+      - to: 'recipient@example.com'
+        send_resolved: true
+```
+
+If Jenkins runs the job in a different workspace path, open the job page and check its workspace path, then create the file there.
+
 ## Prometheus And Alert Email Setup
 
 Edit `monitoring/alertmanager/alertmanager.yml`:

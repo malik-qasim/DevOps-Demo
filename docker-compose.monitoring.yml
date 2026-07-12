@@ -1,0 +1,46 @@
+services:
+  blackbox-exporter:
+    image: prom/blackbox-exporter:v0.25.0
+    container_name: devops-helpdesk-blackbox
+    restart: unless-stopped
+    volumes:
+      - ./monitoring/prometheus/blackbox.yml:/etc/blackbox_exporter/config.yml:ro
+    ports:
+      - "9115:9115"
+    networks:
+      - devops-helpdesk-net
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: devops-helpdesk-prometheus
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+    ports:
+      - "9090:9090"
+    depends_on:
+      - blackbox-exporter
+      - alertmanager
+    networks:
+      - devops-helpdesk-net
+
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    container_name: devops-helpdesk-alertmanager
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+    volumes:
+      - ./monitoring/alertmanager/alertmanager.local.yml:/etc/alertmanager/alertmanager.yml:ro
+    ports:
+      - "9093:9093"
+    networks:
+      - devops-helpdesk-net
+
+networks:
+  devops-helpdesk-net:
+    external: true
+
