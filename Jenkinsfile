@@ -6,7 +6,7 @@ pipeline {
         DOCKERHUB_CREDS = credentials('dockerhub-creds')
         BUILD_TAG = "${env.BUILD_NUMBER}"
         APP_PORT = '8081'
-        APP_URL = 'http://localhost:8081/health.php'
+        APP_URL = 'http://devops-helpdesk-app/health.php'
         DB_NAME = 'helpdesk'
         DB_USER = 'helpdesk'
         DB_PASSWORD = 'helpdesk'
@@ -79,7 +79,7 @@ pipeline {
         }
         stage('Smoke Test Live Deployment') {
             steps {
-                sh 'for i in $(seq 1 30); do curl -fsS $APP_URL && exit 0; sleep 4; done; exit 1'
+                sh 'for i in $(seq 1 30); do docker run --rm --network devops-helpdesk-net curlimages/curl:8.10.1 -fsS $APP_URL && exit 0; sleep 4; done; exit 1'
             }
         }
     }
