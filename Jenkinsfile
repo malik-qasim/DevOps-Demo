@@ -12,7 +12,7 @@ pipeline {
         DB_USER = 'helpdesk'
         DB_PASSWORD = 'helpdesk'
         DB_ROOT_PASSWORD = 'rootpassword'
-        DEMO_DELAY_SECONDS = '4'
+        DEMO_DELAY_SECONDS = '6'
     }
 
     stages {
@@ -117,5 +117,6 @@ pipeline {
         }
     }
 }
+
 
 
