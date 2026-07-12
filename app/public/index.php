@@ -5,13 +5,13 @@ if (current_user()) {
     redirect('/dashboard.php');
 }
 
-$title = 'Campus Helpdesk';
+$title = 'DevOps Helpdesk';
 require __DIR__ . '/../src/views/header.php';
 ?>
 <section class="hero">
     <div>
         <p class="eyebrow">Training Demo App</p>
-        <h1>DevOps Helpdesk</h1>
+        <h1><?= e($title) ?></h1>
         <p class="hero-copy">A small ticket system built for demonstrating CI/CD, container deployment, monitoring, and alerting.</p>
         <div class="actions">
             <a class="button primary" href="/signup.php">Create account</a>
