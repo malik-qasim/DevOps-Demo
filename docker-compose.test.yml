@@ -1,0 +1,10 @@
+services:
+  php-tests:
+    image: php:8.2-cli
+    container_name: devops-helpdesk-tests
+    working_dir: /workspace
+    volumes:
+      - .:/workspace:ro
+    command: >
+      sh -c "find app -name '*.php' -print0 | xargs -0 -n1 php -l
+      && php app/tests/validation_test.php"
