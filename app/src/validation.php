@@ -3,9 +3,9 @@ function validate_ticket(string $title, string $description, string $priority): 
 {
     $errors = [];
 
-    if (trim($title) === '') {
-        $errors[] = 'Ticket title is required.';
-    }
+  //  if (trim($title) === '') {
+   //     $errors[] = 'Ticket title is required.';
+   // }
 
     if (trim($description) === '') {
         $errors[] = 'Ticket description is required.';
