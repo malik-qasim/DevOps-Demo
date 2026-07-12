@@ -265,6 +265,25 @@ if (trim($title) === '') {
 
 Commit and push. Jenkins should fail during the test stage and send a failure email. Then revert the change and push again to recover.
 
+
+### Response-Time Alert Commit Demo
+
+Prometheus monitors the normal dashboard URL:
+
+```text
+http://34.229.183.104:8081/dashboard.php
+```
+
+For the alert demo, make a commit that adds this line near the top of `app/public/dashboard.php`, immediately after the `require_once` line and before `require_login();`:
+
+```php
+sleep(6);
+```
+
+Commit and push. Jenkins will deploy the slower page. Prometheus should move `HelpdeskPageSlow` from Pending to Firing within roughly 15-25 seconds.
+
+After the demo, remove `sleep(6);`, commit, and push again to recover.
+
 ### 4. Slow Page Alert Demo
 
 The app includes a slow demo page:
