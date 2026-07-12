@@ -34,7 +34,7 @@ services:
     command:
       - --config.file=/etc/alertmanager/alertmanager.yml
     volumes:
-      - ./monitoring/alertmanager/alertmanager.local.yml:/etc/alertmanager/alertmanager.yml:ro
+      - /opt/devops-helpdesk-secrets/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
     ports:
       - "9093:9093"
     networks:
@@ -43,4 +43,5 @@ services:
 networks:
   devops-helpdesk-net:
     external: true
+
 

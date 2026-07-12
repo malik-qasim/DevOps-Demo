@@ -162,21 +162,22 @@ http://devops-helpdesk-app/dashboard.php?slow=1
 
 ## Private Alertmanager Gmail File On EC2
 
-Do not commit real Gmail credentials to GitHub. The monitoring Compose file expects this private file on the EC2/Jenkins workspace:
+Do not commit real Gmail credentials to GitHub. Keep the real Alertmanager config outside the Jenkins workspace so Git checkout or workspace cleanup cannot remove it.
+
+Create this private file on EC2:
 
 ```text
-monitoring/alertmanager/alertmanager.local.yml
+/opt/devops-helpdesk-secrets/alertmanager.yml
 ```
 
-Create it on EC2 inside the Jenkins job workspace after Jenkins has checked out the repo once. The path is usually:
+Use these commands:
 
 ```bash
-cd /var/lib/jenkins/workspace/YOUR_JOB_NAME
-cp monitoring/alertmanager/alertmanager.example.yml monitoring/alertmanager/alertmanager.local.yml
-nano monitoring/alertmanager/alertmanager.local.yml
+sudo mkdir -p /opt/devops-helpdesk-secrets
+sudo nano /opt/devops-helpdesk-secrets/alertmanager.yml
 ```
 
-Put real values only in `alertmanager.local.yml`:
+Put real values only in that EC2 file:
 
 ```yaml
 global:
@@ -199,8 +200,11 @@ receivers:
         send_resolved: true
 ```
 
-If Jenkins runs the job in a different workspace path, open the job page and check its workspace path, then create the file there.
+If the old workspace path was accidentally created as a directory, remove it from the Jenkins workspace:
 
+```bash
+sudo rm -rf /var/lib/jenkins/workspace/YOUR_JOB_NAME/monitoring/alertmanager/alertmanager.local.yml
+```
 ## Prometheus And Alert Email Setup
 
 Edit `monitoring/alertmanager/alertmanager.yml`:
@@ -290,4 +294,5 @@ HelpdeskPageSlow
 - `9090`: Prometheus
 - `9093`: Alertmanager
 - `9115`: Blackbox exporter
+
 
