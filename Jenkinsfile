@@ -100,11 +100,14 @@ pipeline {
             )
         }
         failure {
+            sh 'test -f test-results.txt || echo NO_TEST_RESULTS_PRODUCED_PIPELINE_FAILED_BEFORE_OR_OUTSIDE_TEST_STAGE > test-results.txt'
+            archiveArtifacts artifacts: 'test-results.txt', allowEmptyArchive: true
             emailext(
                 subject: "FAILED: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
                 to: "${env.EMAIL_RECIPIENTS}",
-                body: "Build failed. Check test-results.txt and console output.\nCommit author: ${env.COMMIT_AUTHOR_NAME} <${env.COMMIT_AUTHOR_EMAIL}>\n\nJob: ${env.BUILD_URL}",
-                attachLog: true
+                body: "Build failed. test-results.txt is attached when available, and is also archived in Jenkins artifacts.\nCommit author: ${env.COMMIT_AUTHOR_NAME} <${env.COMMIT_AUTHOR_EMAIL}>\n\nJob: ${env.BUILD_URL}",
+                attachLog: true,
+                attachmentsPattern: 'test-results.txt'
             )
         }
         always {
