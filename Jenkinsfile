@@ -67,7 +67,7 @@ pipeline {
 
         stage('Deploy With Docker Run') {
             steps {
-                sh 'chmod +x scripts/deploy-docker-run.sh && scripts/deploy-docker-run.sh'
+                sh 'chmod +x scripts/deploy-docker-run.sh && bash -n scripts/deploy-docker-run.sh && bash scripts/deploy-docker-run.sh'
             }
         }
 

@@ -39,14 +39,17 @@ docker run -d \
 echo "Waiting for MySQL to become ready..."
 for i in $(seq 1 40); do
   if docker exec devops-helpdesk-db mysqladmin ping -h localhost -p"$DB_ROOT_PASSWORD" --silent >/dev/null 2>&1; then
+    echo "MySQL is ready."
     break
   fi
-  sleep 3
+
   if [ "$i" = "40" ]; then
     echo "MySQL did not become ready in time."
-    docker logs devops-helpdesk-db
+    docker logs devops-helpdesk-db || true
     exit 1
   fi
+
+  sleep 3
 done
 
 docker run -d \
@@ -68,14 +71,16 @@ for i in $(seq 1 30); do
     echo "Deployment complete: http://localhost:$APP_PORT"
     exit 0
   fi
-  sleep 4
+
   if [ "$i" = "30" ]; then
     echo "App did not become healthy in time."
-    docker ps -a --filter name=devops-helpdesk
+    docker ps -a --filter name=devops-helpdesk || true
     echo "--- app logs ---"
     docker logs devops-helpdesk-app || true
     echo "--- db logs ---"
     docker logs devops-helpdesk-db || true
     exit 1
   fi
+
+  sleep 4
 done
