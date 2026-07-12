@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/../src/bootstrap.php';
-sleep(8);
+
 if (($_GET['slow'] ?? '') === '1') {
     sleep((int) ($_ENV['DEMO_DELAY_SECONDS'] ?? 4));
 }
