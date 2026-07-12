@@ -1,0 +1,66 @@
+:root {
+    --bg: #f5f7fb;
+    --ink: #172033;
+    --muted: #647085;
+    --line: #dce3ee;
+    --brand: #1f7a5b;
+    --brand-dark: #155941;
+    --accent: #d97706;
+    --panel: #ffffff;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: var(--bg); color: var(--ink); }
+a { color: var(--brand-dark); }
+.topbar { align-items: center; background: #ffffff; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; padding: 16px clamp(18px, 5vw, 64px); }
+.brand { color: var(--ink); font-size: 18px; font-weight: 800; text-decoration: none; }
+.nav { align-items: center; display: flex; gap: 16px; }
+.hero { align-items: center; display: grid; gap: 36px; grid-template-columns: 1.3fr 0.7fr; min-height: calc(100vh - 69px); padding: 48px clamp(20px, 7vw, 96px); }
+.hero h1 { font-size: clamp(42px, 7vw, 82px); line-height: 1; margin: 0 0 18px; }
+.hero-copy { color: var(--muted); font-size: 20px; line-height: 1.55; max-width: 660px; }
+.eyebrow { color: var(--accent); font-size: 12px; font-weight: 800; letter-spacing: 0; margin: 0 0 10px; text-transform: uppercase; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.button { border: 1px solid transparent; border-radius: 6px; cursor: pointer; display: inline-block; font-weight: 700; padding: 11px 16px; text-decoration: none; }
+.button.primary { background: var(--brand); color: #ffffff; }
+.button.primary:hover { background: var(--brand-dark); }
+.button.secondary { background: #ffffff; border-color: var(--line); color: var(--ink); }
+.status-panel, .panel, .ticket, .metrics div, .empty { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 12px 34px rgba(23, 32, 51, 0.07); }
+.status-panel { padding: 28px; }
+.status-dot { background: #19a974; border-radius: 50%; display: inline-block; height: 12px; margin-right: 8px; width: 12px; }
+.auth { display: grid; min-height: calc(100vh - 69px); padding: 36px 18px; place-items: center; }
+.auth.wide .panel { max-width: 720px; }
+.panel { padding: 28px; width: min(100%, 460px); }
+.panel h1, .toolbar h1, .detail h1 { margin-top: 0; }
+label { display: grid; font-weight: 700; gap: 8px; margin: 16px 0; }
+input, textarea, select { border: 1px solid var(--line); border-radius: 6px; font: inherit; padding: 11px 12px; width: 100%; }
+.muted, .ticket p { color: var(--muted); }
+.layout { margin: 0 auto; max-width: 1080px; padding: 34px 18px 60px; }
+.layout.narrow { max-width: 760px; }
+.toolbar { align-items: center; display: flex; justify-content: space-between; margin-bottom: 22px; }
+.metrics { display: grid; gap: 14px; grid-template-columns: repeat(3, 1fr); margin: 18px 0; }
+.metrics div { padding: 20px; }
+.metrics strong { display: block; font-size: 34px; }
+.metrics span { color: var(--muted); }
+.filters { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0; }
+.filters a { background: #ffffff; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); padding: 9px 12px; text-decoration: none; }
+.filters .active { background: var(--ink); color: #ffffff; }
+.ticket-list { display: grid; gap: 14px; }
+.ticket { align-items: center; display: flex; gap: 18px; justify-content: space-between; padding: 20px; }
+.ticket h2 { font-size: 20px; margin: 10px 0 6px; }
+.badge { border-radius: 999px; display: inline-block; font-size: 12px; font-weight: 800; padding: 5px 9px; }
+.badge.open { background: #ffe8cc; color: #8a4b00; }
+.badge.in_progress { background: #dbeafe; color: #1e3a8a; }
+.badge.resolved { background: #dcfce7; color: #166534; }
+.error, .flash { border-radius: 6px; margin: 10px 0; padding: 12px; }
+.error { background: #fee2e2; color: #991b1b; }
+.flash { background: #dcfce7; color: #166534; }
+.empty { color: var(--muted); padding: 28px; text-align: center; }
+.detail { width: 100%; }
+.detail dl { display: grid; gap: 12px; grid-template-columns: repeat(2, 1fr); }
+.detail dt { color: var(--muted); font-size: 13px; }
+.detail dd { font-weight: 800; margin: 4px 0 0; }
+.inline-form { align-items: end; display: grid; gap: 12px; grid-template-columns: 1fr auto; margin-top: 18px; }
+@media (max-width: 720px) {
+    .hero, .metrics { grid-template-columns: 1fr; }
+    .topbar, .toolbar, .ticket { align-items: flex-start; flex-direction: column; }
+    .inline-form { grid-template-columns: 1fr; }
+}

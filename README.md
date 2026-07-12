@@ -10,7 +10,7 @@ A small LAMP-style helpdesk app for demonstrating a complete DevOps pipeline:
 - Dockerized PHP/Apache and MySQL deployment
 - Jenkins CI/CD pipeline
 - Docker Hub image push
-- Prometheus, Apache exporter, Blackbox exporter, and Alertmanager email alerts
+- Prometheus, Blackbox Exporter, and Alertmanager email alerts
 
 ## Recommended Pipeline Flow
 
@@ -219,5 +219,5 @@ HelpdeskPageSlow
 - `8081`: App
 - `9090`: Prometheus
 - `9093`: Alertmanager
-- `9117`: Apache exporter
 - `9115`: Blackbox exporter
+

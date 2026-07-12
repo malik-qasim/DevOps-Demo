@@ -29,17 +29,6 @@ services:
       timeout: 5s
       retries: 10
 
-  apache-exporter:
-    image: lusotycoon/apache-exporter:v1.0.10
-    container_name: devops-helpdesk-apache-exporter
-    restart: unless-stopped
-    command:
-      - --scrape_uri=http://app/server-status?auto
-    ports:
-      - "9117:9117"
-    depends_on:
-      - app
-
   blackbox-exporter:
     image: prom/blackbox-exporter:v0.25.0
     container_name: devops-helpdesk-blackbox
@@ -61,7 +50,6 @@ services:
     ports:
       - "9090:9090"
     depends_on:
-      - apache-exporter
       - blackbox-exporter
       - alertmanager
 
@@ -78,4 +66,3 @@ services:
 
 volumes:
   db_data:
-
