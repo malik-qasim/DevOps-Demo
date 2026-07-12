@@ -81,7 +81,7 @@ pipeline {
 
         stage('Start Monitoring Stack') {
             steps {
-                sh 'docker compose -f docker-compose.monitoring.yml up -d'
+                sh 'docker network inspect devops-helpdesk-net >/dev/null 2>&1 || docker network create devops-helpdesk-net; docker compose -p devops-helpdesk-monitoring -f docker-compose.monitoring.yml up -d'
             }
         }
         stage('Smoke Test Live Deployment') {
@@ -111,6 +111,7 @@ pipeline {
             )
         }
         always {
+            sh 'docker network inspect devops-helpdesk-net >/dev/null 2>&1 || docker network create devops-helpdesk-net; docker compose -p devops-helpdesk-monitoring -f docker-compose.monitoring.yml up -d || true'
             sh 'docker compose -f docker-compose.test.yml down --remove-orphans || true'
             sh 'docker compose -p devops-helpdesk-ci -f docker-compose.ci.yml down --remove-orphans -v || true'
             sh 'docker logout || true'
