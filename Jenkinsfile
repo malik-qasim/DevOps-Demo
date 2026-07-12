@@ -7,6 +7,7 @@ pipeline {
         BUILD_TAG = "${env.BUILD_NUMBER}"
         APP_PORT = '8081'
         APP_URL = 'http://devops-helpdesk-app/health.php'
+        FALLBACK_EMAIL = 'collaborator@example.com'
         DB_NAME = 'helpdesk'
         DB_USER = 'helpdesk'
         DB_PASSWORD = 'helpdesk'
@@ -18,6 +19,12 @@ pipeline {
         stage('Checkout From GitHub') {
             steps {
                 checkout scm
+                script {
+                    env.COMMIT_AUTHOR_EMAIL = sh(script: 'git log -1 --pretty=format:%ae', returnStdout: true).trim()
+                    env.COMMIT_AUTHOR_NAME = sh(script: 'git log -1 --pretty=format:%an', returnStdout: true).trim()
+                    env.EMAIL_RECIPIENTS = env.COMMIT_AUTHOR_EMAIL ?: env.DEFAULT_RECIPIENTS ?: env.FALLBACK_EMAIL
+                    echo "Notification recipient: ${env.EMAIL_RECIPIENTS}"
+                }
             }
         }
 
@@ -88,15 +95,15 @@ pipeline {
         success {
             emailext(
                 subject: "SUCCESS: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
-                to: "${env.CHANGE_AUTHOR_EMAIL ?: env.DEFAULT_RECIPIENTS}",
-                body: "Build succeeded. Compose environment worked, tests passed, image was pushed, and docker run deployment completed.\n\nJob: ${env.BUILD_URL}"
+                to: "${env.EMAIL_RECIPIENTS}",
+                body: "Build succeeded. Compose environment worked, tests passed, image was pushed, and docker run deployment completed.\nCommit author: ${env.COMMIT_AUTHOR_NAME} <${env.COMMIT_AUTHOR_EMAIL}>\n\nJob: ${env.BUILD_URL}"
             )
         }
         failure {
             emailext(
                 subject: "FAILED: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
-                to: "${env.CHANGE_AUTHOR_EMAIL ?: env.DEFAULT_RECIPIENTS}",
-                body: "Build failed. Check test-results.txt and console output.\n\nJob: ${env.BUILD_URL}",
+                to: "${env.EMAIL_RECIPIENTS}",
+                body: "Build failed. Check test-results.txt and console output.\nCommit author: ${env.COMMIT_AUTHOR_NAME} <${env.COMMIT_AUTHOR_EMAIL}>\n\nJob: ${env.BUILD_URL}",
                 attachLog: true
             )
         }
