@@ -29,7 +29,7 @@ pipeline {
 
         stage('Build And Start App Environment') {
             steps {
-                sh 'docker compose up -d --build'
+                sh 'docker compose -p devops-helpdesk-ci -f docker-compose.ci.yml up -d --build'
             }
         }
 
@@ -47,7 +47,7 @@ pipeline {
 
         stage('Down Temporary Environment') {
             steps {
-                sh 'docker compose down --remove-orphans'
+                sh 'docker compose -p devops-helpdesk-ci -f docker-compose.ci.yml down --remove-orphans -v'
             }
         }
 
@@ -102,8 +102,9 @@ pipeline {
         }
         always {
             sh 'docker compose -f docker-compose.test.yml down --remove-orphans || true'
-            sh 'docker compose down --remove-orphans || true'
+            sh 'docker compose -p devops-helpdesk-ci -f docker-compose.ci.yml down --remove-orphans -v || true'
             sh 'docker logout || true'
         }
     }
 }
+

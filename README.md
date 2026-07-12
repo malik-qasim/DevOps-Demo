@@ -23,9 +23,9 @@ Your idea is good, with one important correction: push only the custom applicati
 The Jenkins pipeline now demonstrates this flow:
 
 1. Fetch latest code from GitHub.
-2. Run `docker compose up -d --build` to start the app environment from the freshly fetched code.
+2. Run `docker compose -p devops-helpdesk-ci -f docker-compose.ci.yml up -d --build` to start an isolated temporary app environment from the freshly fetched code.
 3. Run `docker compose -f docker-compose.test.yml up --abort-on-container-exit --exit-code-from php-tests` to test the code in a separate test container.
-4. Run `docker compose down --remove-orphans` to remove the temporary CI environment.
+4. Run `docker compose -p devops-helpdesk-ci -f docker-compose.ci.yml down --remove-orphans -v` to remove the temporary CI environment.
 5. Build the app image with `docker build`.
 6. Push the app image with `docker push`.
 7. Deploy using `docker run` for MySQL and the app.
@@ -63,7 +63,7 @@ These are the core commands your learners can see in Jenkins stages.
 Start the temporary app environment from the code Jenkins just fetched:
 
 ```bash
-docker compose up -d --build
+docker compose -p devops-helpdesk-ci -f docker-compose.ci.yml up -d --build
 ```
 
 Run tests in a separate Compose file:
@@ -76,7 +76,7 @@ Stop temporary environments:
 
 ```bash
 docker compose -f docker-compose.test.yml down --remove-orphans
-docker compose down --remove-orphans
+docker compose -p devops-helpdesk-ci -f docker-compose.ci.yml down --remove-orphans -v
 ```
 
 Build and push the custom app image:
@@ -294,5 +294,6 @@ HelpdeskPageSlow
 - `9090`: Prometheus
 - `9093`: Alertmanager
 - `9115`: Blackbox exporter
+
 
 
