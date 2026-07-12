@@ -79,7 +79,7 @@ pipeline {
         }
         stage('Smoke Test Live Deployment') {
             steps {
-                sh 'for i in $(seq 1 30); do docker run --rm --network devops-helpdesk-net curlimages/curl:8.10.1 -fsS $APP_URL && exit 0; sleep 4; done; exit 1'
+                sh 'for i in $(seq 1 30); do docker run --rm --network devops-helpdesk-net curlimages/curl:8.10.1 -fsS $APP_URL && exit 0; sleep 4; done; docker ps -a --filter name=devops-helpdesk; docker logs devops-helpdesk-app || true; exit 1'
             }
         }
     }
@@ -107,4 +107,5 @@ pipeline {
         }
     }
 }
+
 

@@ -26,6 +26,7 @@ docker rm -f devops-helpdesk-app devops-helpdesk-db >/dev/null 2>&1 || true
 docker run -d \
   --name devops-helpdesk-db \
   --network "$NETWORK" \
+  --network-alias devops-helpdesk-db \
   --restart unless-stopped \
   -e MYSQL_DATABASE="$DB_NAME" \
   -e MYSQL_USER="$DB_USER" \
@@ -51,6 +52,7 @@ done
 docker run -d \
   --name devops-helpdesk-app \
   --network "$NETWORK" \
+  --network-alias devops-helpdesk-app \
   --restart unless-stopped \
   -p "$APP_PORT:80" \
   -e DB_HOST=devops-helpdesk-db \
@@ -60,4 +62,20 @@ docker run -d \
   -e DEMO_DELAY_SECONDS="$DEMO_DELAY_SECONDS" \
   "$IMAGE_NAME:$IMAGE_TAG"
 
-echo "Deployment complete: http://localhost:$APP_PORT"
+echo "Waiting for app container to respond on Docker network..."
+for i in $(seq 1 30); do
+  if docker run --rm --network "$NETWORK" curlimages/curl:8.10.1 -fsS http://devops-helpdesk-app/health.php >/dev/null 2>&1; then
+    echo "Deployment complete: http://localhost:$APP_PORT"
+    exit 0
+  fi
+  sleep 4
+  if [ "$i" = "30" ]; then
+    echo "App did not become healthy in time."
+    docker ps -a --filter name=devops-helpdesk
+    echo "--- app logs ---"
+    docker logs devops-helpdesk-app || true
+    echo "--- db logs ---"
+    docker logs devops-helpdesk-db || true
+    exit 1
+  fi
+done
