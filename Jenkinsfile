@@ -42,7 +42,7 @@ pipeline {
 
         stage('Run Tests In Test Compose') {
             steps {
-                sh 'docker compose -f docker-compose.test.yml up --abort-on-container-exit --exit-code-from php-tests | tee test-results.txt'
+                sh 'bash -o pipefail -c ''docker compose -f docker-compose.test.yml up --abort-on-container-exit --exit-code-from php-tests | tee test-results.txt'''
             }
             post {
                 always {
