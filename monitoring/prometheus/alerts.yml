@@ -2,7 +2,7 @@ groups:
   - name: devops-helpdesk-alerts
     rules:
       - alert: HelpdeskPageSlow
-        expr: probe_duration_seconds{job="helpdesk-page-probe", instance="http://34.229.183.104:8081/dashboard.php"} > 3
+        expr: probe_duration_seconds{job="helpdesk-page-probe", instance="http://54.205.74.31:8081/dashboard.php"} > 3
         for: 10s
         labels:
           severity: warning
@@ -11,7 +11,7 @@ groups:
           description: "The dashboard page has taken more than 3 seconds for at least 10 seconds. Current value: {{ $value }} seconds."
 
       - alert: HelpdeskAppDown
-        expr: probe_success{job="helpdesk-page-probe", instance="http://34.229.183.104:8081/health.php"} == 0
+        expr: probe_success{job="helpdesk-page-probe", instance="http://54.205.74.31:8081/health.php"} == 0
         for: 10s
         labels:
           severity: critical
